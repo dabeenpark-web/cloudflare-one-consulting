@@ -1,28 +1,27 @@
-# Cloudflare One 컨설팅 서비스 v0.3 패치
+# Cloudflare One 컨설팅 서비스 v0.4 업데이트
+
+기존 v0.3 프로젝트의 변경 파일만 덮어씁니다. `cloudflare.config.ts`, `package.json`, `package-lock.json`, 기존 D1/R2 설정 및 Secret을 변경하지 않습니다. SQL 마이그레이션 불필요.
+
+## 변경 내용
+- Seat 수동 입력 UI 제거. 기존 수동 저장값은 스캔에서 사용하지 않으며 설정 저장 시 NULL 처리. `/access/users`로 사용 Seat 중복 제거 집계, `/subscriptions` 및 `/entitlements`에서 할당 수량 자동 조회 시도. 구독 API의 Seat component 또는 Entitlement의 `max_count` 및 Seat 관련 feature key가 명확할 때만 사용. 실제 Overview와 동일한 값인지는 아직 미검증. 일치하지 않는 수치, 모호하거나 누락된 할당 수량은 확인 불가 처리. 스크린샷의 6/50은 하드코딩하지 않음.
+- API Token: `Account > Billing > Read` 추가 권장(구독 조회). Entitlements API 문서상 Account Read 필요, 기존 계정 조회 권한으로 실패한다면 해당 권한을 확인. Write/Edit 권한 추가 불필요. Logpush 403은 기존 권한 제한으로 유지.
+- 진단 결과에 Seat 사용/할당 표시. 확인 불가 수량을 0으로 치환하지 않음.
+- 진단 로그에서 선택한 스캔의 디버깅 JSON 다운로드. GET endpoint, HTTP 상태, 오류 코드, 응답 필드 경로/형식/배열 크기, 호출 수, 최대 응답 소요 시간, 규칙별 판정 및 실패 분류. 리소스 ID가 들어가는 URL 경로는 템플릿으로 변경. raw body, 헤더, 토큰, 이메일 값, 정책식 및 원본 설정값은 내보내지 않음. Seat 후보 수치만 별도 기록. 안전한 형태를 위한 필드명 필터와 샘플 제한을 적용했으나 공유 전에 고객 정보가 없는지 검토 필요. 최초 새 스캔부터 응답 구조 저장. 기존 스캔은 기존 판정 상태만 내보낼 수 있음. D1 scans.result 내부에 제한된 메타데이터 저장.
+- 70개 규칙 모두 공식 문서 링크. 문서는 기술 근거 및 조치 안내용이며 자체 임계값을 공식 기준으로 단정하지 않음.
+- 좌상단 로고 클릭 시 진단 결과로 이동. 기존 C 로고와 동일한 favicon. 모든 메뉴 상단 정렬. 지금 스캔 버튼/진행률은 진단 결과 전용. PDF 출력은 컨설팅 문서 전용. 진행률 완료 후 숨김 유지.
+- 다운로드 파일명 `Cloudflare Consulting Repoty_yyyy-mm-dd.pdf` (KST 발행일). R2 내부 UUID 키는 충돌 방지를 위해 유지, 기존 보고서도 다운로드 시 날짜 파일명 적용.
+- DEV-004: 사용자별 활성 장치 수 미반환 시 등록 API 기반 고유 장치 ID 집계(등록 기준임을 근거에 표시). REU-005: 목록 count 미반환 시 items API 사용, 참조된 목록의 실패는 부분 진단. TUN-003/008/010: ingress 누락 및 로컬 관리 Tunnel은 개별 확인 제한으로 처리, 조회된 다른 Tunnel 탐지 결과 보존.
+- SET-003/004 API 공식 필드는 optional이므로 반환되지 않으면 확인 불가 유지. 미구현 17개 규칙은 이번 패치에서 추가 구현하지 않음.
 
 ## 적용
-기존 v0.2 프로젝트의 루트에 ZIP을 덮어씁니다. cloudflare.config.ts, package.json, package-lock.json, .gitignore, SQL 마이그레이션은 변경하지 않습니다. 기존 D1/R2와 Secrets, CI/CD 설정을 그대로 유지합니다.
-
 ```powershell
 cd C:\projects\Cloudflare_One_Consulting
-Expand-Archive -Path "$env:USERPROFILE\Downloads\Cloudflare_One_Consulting_v0.3_patch.zip" -DestinationPath . -Force
+Expand-Archive -Path "$env:USERPROFILE\Downloads\Cloudflare_One_Consulting_v0.4_update.zip" -DestinationPath . -Force
 npm.cmd test
 npx.cmd cf deploy --dry-run
-git add index.html src test PATCH_README.md
-git commit -m "Improve scan accuracy and menu-specific UI"
+git status
+git add index.html src test public PATCH_README.md
+git commit -m "Improve seat collection, diagnostic export and navigation"
 git push
 ```
-배포 후 새 스캔을 실행하십시오. 기존 스캔 기록은 재계산하지 않습니다.
-
-## 변경 사항
-- 70개 규칙 유지, 초기 자동 판정 38→53개 (신규 15개), 미구현 17개. 실계정 API 응답에 따라 확인 불가 또는 해당 없음이 발생할 수 있습니다.
-- Split Tunnel 모드별 include/exclude 수집, Gateway inspection.mode 매핑, DLP payload logging 설정 검사 개선.
-- 로컬 관리 Tunnel을 개별적으로 구분하여 원격 관리 Tunnel 판정까지 차단하지 않습니다.
-- 개인 이메일 규칙 USR-003/ACC-002/ADM-002: 고정 20개 도메인 정확히 일치 검사. src/personal-domains.js에서 관리. 국내/해외 각 10개 대표 및 레거시 주소이며 실제 사용량 순위로 검증된 목록은 아닙니다. 고객사 설정은 변경하거나 차단하지 않습니다.
-- Seat 사용량은 가능한 경우 Access 사용자 seat 플래그로 집계. 할당량 자동 조회는 미검증이므로 수동 입력 유지; 실제 Overview와 비교 필요.
-- Logpush HTTP 403은 권한/기능 제한으로 표시; 읽기 전용 원칙상 Token 권한을 자동으로 확대하지 않습니다.
-- UI 진행률은 진단 결과 화면에서 스캔 중에만 표시. 문서 출력은 컨설팅 문서 메뉴에만 표시. 스캔 설정에는 지금 스캔 버튼 유지.
-- 진단 로그: 개별 원인, 해당 없음/미구현/부분 수집 구분 개선. 신규 API 6개 수집 단계 포함 (총 23단계).
-
-## 검증 범위
-Node 단위 테스트 25개 및 JS 구문 검사. 실제 Cloudflare 계정 통합 테스트 및 운영 빌드는 미수행. 신규 규칙은 예비 구현이며, 실환경 데이터 및 고객 기준 검증이 필요합니다. 로컬 관리 Tunnel 설정, 계약상 할당 Seat, Logpush 권한, 사설 DNS 해석 등은 공개 API만으로 확인할 수 없는 경우가 있습니다. 개인 메일 Allow 검사는 직접 명시된 이메일/도메인 조건에 한정하며 그룹/IdP의 실효 권한을 모두 계산하지 않습니다.
+35개 단위 테스트와 JS 구문 검사를 로컬 작성 환경에서 완료. 실제 Cloudflare 계정 API 응답, Vite 빌드 및 배포/브라우저 UI 통합 테스트는 미수행. 재배포 성공 후 반드시 새로운 스캔 실행 및 JSON 다운로드. 이전 29개 제한 항목 전부가 해소된다는 보장은 없음.
