@@ -1,3 +1,4 @@
+import {scopedCatalog} from './scan-scope.js';
 import {catalog} from './catalog.js';
 import {installRules} from './rules-v06.js';
 import {isPersonalEmail} from './personal-domains.js';
@@ -88,5 +89,5 @@ for(const key of Object.keys(R))if(!activeIds.has(key))delete R[key];
 const pendingReason=()=> '자동 판정 기준 또는 API 매핑 추가 개발 필요';
 export const implemented=Object.keys(R);
 export function evaluate(data,settings,now=Date.now()){
- return catalog.map(rule=>{const impl=R[rule.id];if(!impl)return {...rule,status:'pending',message:pendingReason(rule.id),findings:[]};try{for(const d of impl.deps)if(!data[d]?.ok)throw Error(`${d}: ${data[d]?.error||'미수집'}`);const values=Object.fromEntries(impl.deps.map(d=>[d,data[d].value]));const raw=impl.fn(values,settings,now,data);const result=Array.isArray(raw)?{findings:raw}:raw;let findings=result.findings.map(f=>({...f,key:`${rule.id}:${f.target}`,severity:rule.severity}));return {...rule,path:impl.path,remediation:impl.remediation,status:findings.length?'finding':result.incomplete?'unknown':result.notApplicable?'na':'clear',incomplete:!!result.incomplete,message:result.message,findings};}catch(e){return {...rule,path:impl.path,remediation:impl.remediation,status:'unknown',message:String(e.message).slice(0,300),findings:[]}}});
+ return scopedCatalog(catalog,settings).map(rule=>{const impl=R[rule.id];if(!impl)return {...rule,status:'pending',message:pendingReason(rule.id),findings:[]};try{for(const d of impl.deps)if(!data[d]?.ok)throw Error(`${d}: ${data[d]?.error||'미수집'}`);const values=Object.fromEntries(impl.deps.map(d=>[d,data[d].value]));const raw=impl.fn(values,settings,now,data);const result=Array.isArray(raw)?{findings:raw}:raw;let findings=result.findings.map(f=>({...f,key:`${rule.id}:${f.target}`,severity:rule.severity}));return {...rule,path:impl.path,remediation:impl.remediation,status:findings.length?'finding':result.incomplete?'unknown':result.notApplicable?'na':'clear',incomplete:!!result.incomplete,message:result.message,findings};}catch(e){return {...rule,path:impl.path,remediation:impl.remediation,status:'unknown',message:String(e.message).slice(0,300),findings:[]}}});
 }

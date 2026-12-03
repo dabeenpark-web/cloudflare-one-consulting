@@ -1,3 +1,4 @@
+import {sourceInScope} from './scan-scope.js';
 import {loadClientReleases,loadTunnelReleases} from './releases.js';
 import {seatUsage,seatResult} from './seat.js';
 import {addTrace} from './debug-log.js';
@@ -9,7 +10,7 @@ export function client(env,fetcher=fetch,trace=null){
  return {get};
 }
 export async function collect(env,settings,fetcher=fetch,onProgress=async()=>{},trace=null){
- const {get}=client(env,fetcher,trace),out={};const task=async(k,fn)=>{try{out[k]={ok:true,value:await fn()};}catch(e){out[k]={ok:false,error:String(e.message).slice(0,180)};}if(out[k].ok&&Array.isArray(out[k].value)){const partial=out[k].value.filter(v=>v?.configError||v?.splitError);if(partial.length)out[k].warning=`${partial.length}개 리소스 일부 확인 불가`; }await onProgress(k,out[k]);};
+ const {get}=client(env,fetcher,trace),out={};const task=async(k,fn)=>{if(!sourceInScope(k,settings))return;try{out[k]={ok:true,value:await fn()};}catch(e){out[k]={ok:false,error:String(e.message).slice(0,180)};}if(out[k].ok&&Array.isArray(out[k].value)){const partial=out[k].value.filter(v=>v?.configError||v?.splitError);if(partial.length)out[k].warning=`${partial.length}개 리소스 일부 확인 불가`; }await onProgress(k,out[k]);};
  const arr=x=>{if(!Array.isArray(x))throw Error('목록 응답 확인 필요');return x};
  const map=async(xs,fn)=>{if(xs.length>150)throw Error('MVP 리소스 조회 상한(150) 초과');const a=[];for(let i=0;i<xs.length;i+=5)a.push(...await Promise.all(xs.slice(i,i+5).map(fn)));return a;};
  await Promise.all([
