@@ -1,0 +1,3 @@
+import { defineConfig, bindings, triggers } from 'cf/config';
+import * as entrypoint from './src/index.js' with { type: 'cf-worker' };
+export default defineConfig({worker:{name:'cloudflare-one-consulting',entrypoint,compatibilityDate:'2026-03-24',assets:{runWorkerFirst:true},env:{DB:bindings.d1({name:'one-consulting-db'}),REPORTS:bindings.r2({name:'one-consulting-reports'}),BROWSER:bindings.browser(),ASSETS:bindings.assets(),CF_ACCOUNT_ID:bindings.secret(),CF_API_TOKEN:bindings.secret(),ACCESS_TEAM_DOMAIN:bindings.secret(),ACCESS_AUD:bindings.secret()},triggers:[triggers.scheduled({schedule:'*/5 * * * *'})]}});
