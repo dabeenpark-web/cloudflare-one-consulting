@@ -1,30 +1,31 @@
-# Cloudflare One Consulting v0.6 — 규칙 재정비
+# Cloudflare One Consulting v0.7 — 화면 및 보고서 관리 업데이트
 
-## 적용
-v0.5 프로젝트 루트(C:\projects\Cloudflare_One_Consulting)에 이 ZIP을 덮어씁니다. `cloudflare.config.ts`, `package.json`, `package-lock.json`, 기존 D1/R2/Access 설정은 포함하지 않으며 변경하지 않습니다.
+기준: v0.6 (55개 탐지 규칙). 탐지 엔진, 규칙 ID, API 수집 및 기존 ruleSet 0.6은 변경하지 않습니다. 이전 v0.6 스캔과 호환됩니다. 기존 package.json, lockfile, cloudflare.config.ts, Secrets, D1/R2 바인딩 유지.
 
-- 70개 중 14개 제외 및 2개 통합(ACC-011→ACC-002, GW-009→GW-010), SET-005 분리 신규: 55개 활성 규칙, 55개 초기 판정 구현. 규칙 ID는 재사용하지 않음.
-- GW-004: 사용자/그룹 identity 제한이 없는 활성 Do Not Inspect. 모든 트래픽 무조건 예외는 기존 GW-008에서 별도 탐지하여 중복 방지.
-- GW-010: Info. Malware 117, Phishing 131, Command and Control & Botnet 80. 조건 없는 활성 DNS/HTTP Block의 지원 표현식 기준. 복합/조건부 적용 범위는 확인 불가로 표시하며 정책 실효성 보증 아님.
-- DLP-001: 활성 Gateway HTTP 정책의 Custom Profile 참조만 확인. CASB/SaaS 사용 여부는 범위 밖. 알 수 없는 참조식은 확인 불가.
-- SET-004 전역 MFA 구성 여부, SET-005 앱/Allow 정책의 명시적 MFA disable. Cloudflare 자체 MFA 기준, IdP MFA 별도.
-- TUN-008: inactive/down 또는 조회 가능한 ingress와 사설 경로 모두 부재. 로컬 관리 터널은 상태만 진단 가능하거나 경로 확인 제한. TUN-005와 상태 관련 일부 중복 가능.
-- DEV-006 / TUN-002: 최신 Stable보다 낮고 설치 버전의 공식 출시일부터 90일 이상. OS별 Client 공식 다운로드/변경 이력 및 GitHub cloudflared 공개 releases API(최대 100개 이력)를 스캔할 때 조회. 비공개 계정 인증 정보는 외부 릴리스 요청에 보내지 않음. 출시일/OS/릴리스 목록이 불명확하면 확인 불가. 특히 모바일/오래된 버전은 공개 공식 이력의 범위에 따라 확인 제한 가능. 실제 운영 환경 네트워크 응답 미검증.
-- ACC-002: 대표 개인 이메일 직접 Include 또는 Everyone Allow + One-time PIN IdP 허용(Require/Exclude 없음). 그룹 재귀 평가, 복합 정책 실효성은 범위 밖.
-- ADM-001: 회사 소속을 추정하지 않음. Worker `COMPANY_EMAIL_DOMAINS` (예: `example.com,example.co.kr`) 또는 `src/company-policy.js`의 `companyEmailDomains` 배열에 진단 대상 고객사의 실제 도메인 지정. 미지정 시 ADM-001만 확인 불가. 직접 역할명 Super Administrator - All Privileges를 기준으로 진단하며 그룹 상속 역할 확인 제한 가능. 스캔 설정 UI는 고객사명/주기만 유지. `--force` 사용 환경에서 Dashboard 변수 유지가 불확실하면 소스의 배열에 지정. 고객사마다 값 변경 필요.
-- ADM-004/005 제외: Logpush API 호출 제거, 추가 Logs Write 권한 불필요.
-- Seat 자동 수집(v0.5 Entitlement 매핑)은 그대로. 실제 Overview 수치 대조 필요.
-- 신규 스캔에 ruleSet=0.6 기록. 이전 진단 로그와 PDF는 보존. 신규 보고서 생성 및 현재 결과 조회에는 새 스캔 필요. D1 스키마 변경 없음.
+## 배포 전 필수 D1 마이그레이션 (1회)
+Cloudflare Dashboard > D1 > one-consulting-db > Console:
+
+```sql
+CREATE TABLE IF NOT EXISTS report_trash (report_id TEXT PRIMARY KEY, deleted_at INTEGER NOT NULL, state TEXT NOT NULL DEFAULT 'trash' CHECK(state IN ('trash','purging')));
+```
+
+ZIP에 포함된 migrations/0002_report_trash.sql과 동일합니다. 기존 reports, scans 및 R2를 삭제하거나 재생성하지 마세요. 마이그레이션을 실행하기 전에 새 코드를 배포하면 상태 API에서 오류가 발생할 수 있습니다.
 
 ## PowerShell
 ```powershell
 cd C:\projects\Cloudflare_One_Consulting
-Expand-Archive -Path "$env:USERPROFILE\Downloads\Cloudflare_One_Consulting_v0.6_update.zip" -DestinationPath . -Force
+Expand-Archive -Path "$env:USERPROFILE\Downloads\Cloudflare_One_Consulting_v0.7_update.zip" -DestinationPath . -Force
 npm.cmd test
 npx.cmd cf deploy --dry-run
 git status
-git add index.html src public test PATCH_README.md
-git commit -m "Refine consulting rules and add release age checks"
+git add index.html src test migrations/0002_report_trash.sql PATCH_README.md
+git commit -m "Group findings and improve report lifecycle and weekly comparison"
 git push
 ```
-검증: Node.js 단위 테스트 53개 및 JavaScript 구문 검사. 실제 Cloudflare 배포, Vite 빌드 및 계정 API 통합 검증은 미수행. 배포 완료 후 반드시 새로운 스캔을 실행하고 디버깅 JSON 확인.
+
+## 변경 사항
+- 동일 규칙 ID별로 탐지 목록을 한 행으로 집계하고 현재 필터에 맞는 고유 리소스 수 표시. 상세 창에서 이전/다음 버튼으로 각 리소스 조회. 제외/복원은 개별 리소스 기준. 브라우저 prompt 대신 서비스 내부 dialog에서 사유 입력.
+- PDF 첫 페이지에 지난주 대비 변화. 현재 완료 스캔의 KST 달력 주(월~일) 직전 주에서 같은 고객사명/규칙 체계의 가장 최근 완료 스캔 선택. 양쪽 모두 확인 가능한 clear/finding 규칙만 비교. 중복 키 제거, 알림 제외 포함. 이전 탐지 미재현, 신규, 지속, 순감소율 표시. 미재현은 조치 완료를 보증하지 않으며 지난주 이력 없거나 이전 0건이면 비율 산정 불가. 계정 변경 시 기존 고객사명 재사용 금지(단일 계정 서비스 전제).
+- PDF는 표지 전용 페이지와 정상 규칙의 전체 반복 목록을 제거하고 규칙별 이유/위험/권고/경로/공식 문서를 한 번, 각 대상별 근거는 모두 표로 보존. Seat와 알림 제외 및 제한 사유 유지. 기존 저장 PDF는 변경하지 않음.
+- 보관함에서 개별 다운로드/삭제, 선택 및 전체 선택. 복수 다운로드는 브라우저에서 ZIP 생성(합계 128MB까지, 같은 날짜 파일은 UUID 접미사). 휴지통에서 복원/영구삭제. 서버는 20건씩 작업 요청을 받아 처리. 휴지통은 R2 파일 및 DB 문서 기록 유지. 영구삭제 시 R2 객체 삭제 후 D1 batch로 reports, report_trash, 관련 보고서 audit 행 삭제. R2 실패/DB 실패는 영구삭제 재시도 상태 유지, 복원 금지. D1 Time Travel/별도 백업 보존 정책까지 삭제하지 않으며 기존에 다운로드한 PDF에는 영향 없음. 스캔 이력은 주간 비교에 필요하므로 보존.
+- 단위 테스트 60개 통과(기존 53 + 신규 7), JS 구문 검사, 로컬 SQLite 및 모의 R2 삭제 테스트 통과, ZIP 압축 검증 통과. 브라우저 실행 환경 정책에 의해 실제 UI 클릭 테스트 미완료. Cloudflare 운영 배포, 실제 R2 삭제, PDF 렌더링 및 페이지 수 미검증. 먼저 테스트용 보고서로 삭제/복원/영구삭제를 검증할 것.

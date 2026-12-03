@@ -1,0 +1,2 @@
+// Presentation only: preserve resource keys and individual suppression state.
+export function groupFindings(items){const groups=new Map();for(const x of items){const id=x.rule.id;let g=groups.get(id);if(!g){g={id,rule:x.rule,severity:x.severity,items:[],active:0,suppressed:0};groups.set(id,g);}if(g.items.some(f=>f.key===x.key))continue;g.items.push(x);if(x.sup||x.suppressed)g.suppressed++;else g.active++;}return [...groups.values()];}
