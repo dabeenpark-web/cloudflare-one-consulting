@@ -90,9 +90,9 @@ export const catalog = [
   {
     "id": "DEV-006",
     "area": "장치",
-    "name": "최소 허용 버전 미만 Client 사용",
-    "reason": "Client 버전 관리",
-    "impact": "알려진 결함 및 보안 패치 미적용 가능",
+    "name": "OS별 최신 Stable 대비 출시 후 90일 이상 경과한 Client 버전",
+    "reason": "OS별 공식 출시일 및 최신 Stable 비교",
+    "impact": "오래된 Client의 결함 및 보안 패치 미적용 가능",
     "type": "LCM",
     "severity": "Medium",
     "difficulty": "B",
@@ -116,17 +116,6 @@ export const catalog = [
     "reason": "보안 적용 범위 확인",
     "impact": "HTTP·Network·DLP 검사 미적용",
     "type": "COV",
-    "severity": "High",
-    "difficulty": "B",
-    "path": "Zero Trust > Team & Resources > Devices > Device profiles"
-  },
-  {
-    "id": "DEV-010",
-    "area": "장치",
-    "name": "필수 Device Posture 검사 미구성",
-    "reason": "단말 신뢰성 검증 여부 확인",
-    "impact": "미관리·보안 기준 미충족 단말 접근 가능",
-    "type": "IAM",
     "severity": "High",
     "difficulty": "B",
     "path": "Zero Trust > Team & Resources > Devices > Device profiles"
@@ -167,9 +156,9 @@ export const catalog = [
   {
     "id": "USR-003",
     "area": "사용자",
-    "name": "개인 이메일 도메인의 등록 사용자",
-    "reason": "공용 개인 이메일 서비스 사용자 식별",
-    "impact": "업무용 계정 관리 및 회수 체계 적용 어려움",
+    "name": "개인 이메일 서비스로 등록된 사용자",
+    "reason": "대표 개인 이메일 도메인 기준 식별",
+    "impact": "업무용 계정 관리 밖의 사용자 접근 가능",
     "type": "IAM",
     "severity": "Medium",
     "difficulty": "B",
@@ -189,9 +178,9 @@ export const catalog = [
   {
     "id": "ACC-002",
     "area": "Access 제어",
-    "name": "개인 이메일 도메인 직접 허용 Access 정책",
-    "reason": "접근 대상 적정성 확인",
-    "impact": "업무용 IdP 및 계정 회수 체계 적용 어려움",
+    "name": "개인 이메일 또는 개인 이메일 OTP 허용 Access 정책",
+    "reason": "개인 이메일 직접 허용 또는 전체 사용자 OTP 허용 정책 식별",
+    "impact": "기업 계정 관리 및 인증 체계 밖의 계정 접근 가능",
     "type": "IAM",
     "severity": "High",
     "difficulty": "B",
@@ -215,28 +204,6 @@ export const catalog = [
     "reason": "접근 대상 최소화 여부 확인",
     "impact": "승인되지 않은 사용자의 접근 가능성",
     "type": "IAM",
-    "severity": "High",
-    "difficulty": "B",
-    "path": "Zero Trust > Access controls > Applications"
-  },
-  {
-    "id": "ACC-006",
-    "area": "Access 제어",
-    "name": "중요 Application의 과도한 세션 유지 시간",
-    "reason": "재인증 주기 적정성 확인",
-    "impact": "탈취된 세션 장기간 사용 가능",
-    "type": "IAM",
-    "severity": "Medium",
-    "difficulty": "B",
-    "path": "Zero Trust > Access controls > Applications"
-  },
-  {
-    "id": "ACC-007",
-    "area": "Access 제어",
-    "name": "중요 Application에 Device Posture 미적용",
-    "reason": "단말 신뢰성 검사 확인",
-    "impact": "비관리 단말에서 중요 시스템 접근 가능",
-    "type": "COV",
     "severity": "High",
     "difficulty": "B",
     "path": "Zero Trust > Access controls > Applications"
@@ -275,17 +242,6 @@ export const catalog = [
     "path": "Zero Trust > Access controls > Applications"
   },
   {
-    "id": "ACC-011",
-    "area": "Access 제어",
-    "name": "중요 Application에 개인 이메일 OTP 인증 허용",
-    "reason": "기업 인증 체계 준수 여부 확인",
-    "impact": "기업 IdP 보안 및 계정 관리 체계 우회 가능",
-    "type": "IAM",
-    "severity": "High",
-    "difficulty": "B",
-    "path": "Zero Trust > Access controls > Applications"
-  },
-  {
     "id": "ACC-012",
     "area": "Access 제어",
     "name": "과도한 와일드카드 기반 Application 등록",
@@ -299,9 +255,9 @@ export const catalog = [
   {
     "id": "GW-004",
     "area": "방화벽 정책",
-    "name": "광범위한 대상의 Do Not Inspect 정책",
-    "reason": "TLS 검사 예외 범위 확인",
-    "impact": "HTTP·DLP·악성 파일 검사 우회",
+    "name": "사용자·그룹 ID 제한 없는 Do Not Inspect 정책",
+    "reason": "특정 사용자나 그룹으로 제한되지 않은 검사 예외 식별 (목적지 조건 허용)",
+    "impact": "전체 사용자에 대한 지정 대상 HTTP·DLP 검사 우회",
     "type": "COV",
     "severity": "High",
     "difficulty": "B",
@@ -352,24 +308,13 @@ export const catalog = [
     "path": "Zero Trust > Traffic policies > Firewall policies"
   },
   {
-    "id": "GW-009",
-    "area": "방화벽 정책",
-    "name": "Malware·Phishing 차단 정책 미구성",
-    "reason": "기본 위협 대응 체계 확인",
-    "impact": "악성 사이트 및 피싱 사이트 접근 위험",
-    "type": "COV",
-    "severity": "High",
-    "difficulty": "B",
-    "path": "Zero Trust > Traffic policies > Firewall policies"
-  },
-  {
     "id": "GW-010",
     "area": "방화벽 정책",
-    "name": "Botnet·Command & Control 차단 정책 미구성",
-    "reason": "감염 단말의 외부 통신 통제 확인",
-    "impact": "악성코드의 외부 제어 서버 통신 위험",
+    "name": "필수 보안 카테고리 차단 정책 미구성",
+    "reason": "Malware(117), Phishing(131), Command and Control & Botnet(80) 차단 정책 확인",
+    "impact": "기본 위협 대응 정책의 공백 가능성 (정보성 점검)",
     "type": "COV",
-    "severity": "High",
+    "severity": "Info",
     "difficulty": "B",
     "path": "Zero Trust > Traffic policies > Firewall policies"
   },
@@ -392,17 +337,6 @@ export const catalog = [
     "impact": "운영 복잡성 증가 및 변경 오류 가능",
     "type": "CFG",
     "severity": "Low",
-    "difficulty": "B",
-    "path": "Zero Trust > Traffic policies > Firewall policies"
-  },
-  {
-    "id": "GW-014",
-    "area": "방화벽 정책",
-    "name": "HTTP 정책이 있으나 필요한 Gateway Proxy 비활성화",
-    "reason": "정책과 필수 구성 간 정합성 확인",
-    "impact": "HTTP 정책 미동작 가능",
-    "type": "CFG",
-    "severity": "High",
     "difficulty": "B",
     "path": "Zero Trust > Traffic policies > Firewall policies"
   },
@@ -431,9 +365,9 @@ export const catalog = [
   {
     "id": "DLP-001",
     "area": "DLP",
-    "name": "정책 및 연동에서 참조하지 않는 Custom Profile",
-    "reason": "미사용 프로파일 정리",
-    "impact": "정의된 민감정보 검사 의도 미반영 가능",
+    "name": "Gateway 정책에서 미사용 Custom DLP Profile",
+    "reason": "활성 Gateway HTTP 정책에서 참조하는 Custom Profile 확인",
+    "impact": "사용하지 않는 설정 증가 및 운영 복잡성",
     "type": "LCM",
     "severity": "Low",
     "difficulty": "B",
@@ -470,39 +404,6 @@ export const catalog = [
     "type": "DAT",
     "severity": "High",
     "difficulty": "A",
-    "path": "Zero Trust > Data loss prevention"
-  },
-  {
-    "id": "DLP-005",
-    "area": "DLP",
-    "name": "필수 DLP Profile에 활성 Entry 부재",
-    "reason": "실제 검사 가능 여부 확인",
-    "impact": "정책이 있어도 필요한 데이터 탐지 불가",
-    "type": "CFG",
-    "severity": "High",
-    "difficulty": "B",
-    "path": "Zero Trust > Data loss prevention"
-  },
-  {
-    "id": "DLP-006",
-    "area": "DLP",
-    "name": "필수 DLP Profile의 주요 Entry 비활성화",
-    "reason": "탐지 범위 누락 여부 확인",
-    "impact": "특정 민감정보 유출 탐지 실패 가능",
-    "type": "COV",
-    "severity": "High",
-    "difficulty": "B",
-    "path": "Zero Trust > Data loss prevention"
-  },
-  {
-    "id": "DLP-007",
-    "area": "DLP",
-    "name": "차단이 필요한 DLP 정책이 모니터링으로만 구성",
-    "reason": "정책 목적과 Action 검증",
-    "impact": "민감정보 탐지 후 실제 유출 방지 불가",
-    "type": "DAT",
-    "severity": "High",
-    "difficulty": "B",
     "path": "Zero Trust > Data loss prevention"
   },
   {
@@ -572,17 +473,6 @@ export const catalog = [
     "path": "Zero Trust > Reusable components"
   },
   {
-    "id": "REU-007",
-    "area": "재사용 가능 구성 요소",
-    "name": "광범위한 IP·도메인·이메일 목록을 보안 예외 정책에서 사용",
-    "reason": "목록의 사용 목적 및 영향 범위 확인",
-    "impact": "과도한 접근 허용 또는 검사 우회",
-    "type": "IAM",
-    "severity": "High",
-    "difficulty": "B",
-    "path": "Zero Trust > Reusable components"
-  },
-  {
     "id": "INT-005",
     "area": "통합",
     "name": "필수 SaaS 연동 비정상 상태",
@@ -616,46 +506,35 @@ export const catalog = [
     "path": "Zero Trust > Settings"
   },
   {
-    "id": "SET-003",
-    "area": "설정",
-    "name": "기본 인증 세션 시간이 고객 기준 초과",
-    "reason": "인증 유효기간 적정성 확인",
-    "impact": "인증 상태 및 탈취된 세션 장기간 유지 가능",
-    "type": "IAM",
-    "severity": "Medium",
-    "difficulty": "A",
-    "path": "Zero Trust > Settings"
-  },
-  {
     "id": "SET-004",
     "area": "설정",
-    "name": "필수 Cloudflare MFA 정책 미구성",
-    "reason": "전역 인증 보호 수준 확인",
-    "impact": "중요 서비스의 추가 인증 누락 가능성",
+    "name": "Cloudflare 전역 MFA 미구성",
+    "reason": "조직 수준의 허용 MFA 인증 수단 확인",
+    "impact": "Cloudflare 자체 MFA 기본 적용 누락 가능 (IdP MFA 별도)",
     "type": "IAM",
     "severity": "High",
     "difficulty": "B",
-    "path": "Zero Trust > Settings"
+    "path": "Zero Trust > Access controls > Access settings"
+  },
+  {
+    "id": "SET-005",
+    "area": "설정",
+    "name": "Application별 명시적 Cloudflare MFA 비활성화",
+    "reason": "Application 또는 Allow 정책의 mfa_disabled=true 확인",
+    "impact": "전역 MFA 정책을 재정의하여 Cloudflare MFA 검사 누락 가능",
+    "type": "IAM",
+    "severity": "High",
+    "difficulty": "B",
+    "path": "Zero Trust > Access controls > Applications"
   },
   {
     "id": "TUN-002",
     "area": "터널",
-    "name": "cloudflared 버전 출시 후 3개월 이상 경과 및 최신 지원 버전 대비 뒤처짐",
-    "reason": "Connector 버전 관리",
-    "impact": "보안 패치 및 결함 수정 미반영 가능",
+    "name": "최신 Stable 대비 출시 후 90일 이상 경과한 cloudflared 버전",
+    "reason": "활성 Connector 설치 버전의 공식 출시일 확인",
+    "impact": "오래된 Connector의 결함 및 보안 패치 미적용 가능",
     "type": "LCM",
     "severity": "Medium",
-    "difficulty": "B",
-    "path": "Zero Trust > Networks > Connectors > Cloudflare Tunnels"
-  },
-  {
-    "id": "TUN-003",
-    "area": "터널",
-    "name": "동일 Tunnel에 Public Hostname과 Private Network 혼재",
-    "reason": "서비스 목적별 장애 영역 분리 검토",
-    "impact": "장애 및 변경 영향 범위 확대 가능",
-    "type": "RES",
-    "severity": "Info",
     "difficulty": "B",
     "path": "Zero Trust > Networks > Connectors > Cloudflare Tunnels"
   },
@@ -695,42 +574,20 @@ export const catalog = [
   {
     "id": "TUN-008",
     "area": "터널",
-    "name": "연결된 경로 및 서비스가 없는 Tunnel",
-    "reason": "미사용 리소스 확인",
-    "impact": "불필요한 Connector 및 자격증명 유지",
+    "name": "비활성 또는 연결 경로가 없는 Tunnel",
+    "reason": "inactive/down 상태 또는 사설 경로·게시 서비스 미구성 확인",
+    "impact": "사용하지 않는 Tunnel 유지 또는 연결 장애 가능",
     "type": "LCM",
     "severity": "Low",
     "difficulty": "B",
     "path": "Zero Trust > Networks > Connectors > Cloudflare Tunnels"
   },
   {
-    "id": "TUN-010",
-    "area": "터널",
-    "name": "HTTPS Origin 인증서 검증 비활성화",
-    "reason": "Origin TLS 신뢰성 확인",
-    "impact": "Origin 연결 구간의 인증서 검증 미수행",
-    "type": "SEC",
-    "severity": "High",
-    "difficulty": "A/B",
-    "path": "Zero Trust > Networks > Connectors > Cloudflare Tunnels"
-  },
-  {
-    "id": "TUN-011",
-    "area": "터널",
-    "name": "인증 보호가 필요한 Public Hostname에 Access 미구성",
-    "reason": "외부 공개 서비스 보호 상태 확인",
-    "impact": "Cloudflare Access 인증 없는 서비스 접근 가능",
-    "type": "COV",
-    "severity": "High",
-    "difficulty": "B",
-    "path": "Zero Trust > Networks > Connectors > Cloudflare Tunnels"
-  },
-  {
     "id": "ADM-001",
     "area": "관리자 및 감사",
-    "name": "고객 기준을 초과하는 Super Administrator 수",
-    "reason": "관리자 최소 권한 관리",
-    "impact": "관리자 계정 침해 시 영향 확대",
+    "name": "고객사 소속 외 Super Administrator",
+    "reason": "고객사 이메일 도메인 외의 활성 Super Administrator 확인",
+    "impact": "외부 인원의 과도한 계정 관리 권한",
     "type": "IAM",
     "severity": "High",
     "difficulty": "B",
@@ -739,34 +596,12 @@ export const catalog = [
   {
     "id": "ADM-002",
     "area": "관리자 및 감사",
-    "name": "개인 이메일 도메인의 관리자 계정",
-    "reason": "개인 이메일 관리자 계정 사용 여부 확인",
-    "impact": "업무용 계정 관리 체계 외 관리자 권한 유지 가능",
+    "name": "개인 이메일 서비스 사용 관리자",
+    "reason": "대표 개인 이메일 도메인 기준 식별",
+    "impact": "기업 관리 밖의 계정에 관리자 권한 부여 가능",
     "type": "IAM",
     "severity": "High",
     "difficulty": "B",
-    "path": "Cloudflare dashboard > Manage account > Members / Audit logs"
-  },
-  {
-    "id": "ADM-004",
-    "area": "관리자 및 감사",
-    "name": "필수 Logpush Dataset 미구성",
-    "reason": "감사 로그 보존 여부 확인",
-    "impact": "사고 발생 시 원인 및 사용자 행위 추적 제한",
-    "type": "VIS",
-    "severity": "High",
-    "difficulty": "B",
-    "path": "Cloudflare dashboard > Manage account > Members / Audit logs"
-  },
-  {
-    "id": "ADM-005",
-    "area": "관리자 및 감사",
-    "name": "Logpush Job 비활성화",
-    "reason": "로그 전송 상태 확인",
-    "impact": "외부 감사 시스템 로그 수집 중단",
-    "type": "VIS",
-    "severity": "High",
-    "difficulty": "A",
     "path": "Cloudflare dashboard > Manage account > Members / Audit logs"
   }
 ];

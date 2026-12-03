@@ -1,3 +1,4 @@
+import {loadClientReleases,loadTunnelReleases} from './releases.js';
 import {seatUsage,seatResult} from './seat.js';
 import {addTrace} from './debug-log.js';
 const base='https://api.cloudflare.com/client/v4/accounts/';
@@ -15,7 +16,7 @@ export async function collect(env,settings,fetcher=fetch,onProgress=async()=>{},
  task('gateway',()=>get('/gateway/configuration')),task('rules',()=>get('/gateway/rules')),
  task('org',()=>get('/access/organizations')),task('tokens',()=>get('/access/service_tokens')),
  task('subscriptions',()=>get('/subscriptions')),task('entitlements',()=>get('/entitlements')),task('users',()=>get('/access/users')),task('registrations',()=>get('/devices/registrations')),
- task('networks',()=>get('/devices/networks')),task('integrations',()=>get('/one/integrations')),task('payload',()=>get('/dlp/payload_log')),task('members',()=>get('/members')),task('logpush',()=>get('/logpush/jobs')),
+ task('networks',()=>get('/devices/networks')),task('integrations',()=>get('/one/integrations')),task('payload',()=>get('/dlp/payload_log')),task('members',()=>get('/members')),task('physicalDevices',()=>get('/devices/physical-devices')),task('idps',()=>get('/access/identity_providers')),task('clientReleases',()=>loadClientReleases(fetcher)),task('tunnelReleases',()=>loadTunnelReleases(fetcher)),
  task('profiles',async()=>{let [def,custom]=await Promise.all([get('/devices/policy'),get('/devices/policies')]);let p=[{...def,id:'default',name:'Default profile'},...arr(custom).map(p=>({...p,id:safeId(p.policy_id||p.id)}))];return p;}),
  task('dlpProfiles',()=>get('/dlp/profiles')),task('dlpEntries',()=>get('/dlp/entries')),task('routes',()=>get('/teamnet/routes')),task('lists',async()=>map(arr(await get('/gateway/lists')),async l=>{if(Number.isSafeInteger(l.count)&&l.count>=0)return l;try{const items=arr(await get(`/gateway/lists/${safeId(l.id)}/items`));return {...l,count:items.length};}catch(e){return {...l,configError:'목록 항목 조회 실패: '+String(e.message).slice(0,120)};}})),
  task('apps',async()=>map(arr(await get('/access/apps')),async a=>({...a,policies:await get(`/access/apps/${safeId(a.id)}/policies`)}))),
@@ -32,7 +33,7 @@ export async function collect(env,settings,fetcher=fetch,onProgress=async()=>{},
  }));}else {out.splitRoutes={ok:false,error:out.profiles.error};await onProgress('splitRoutes',out.splitRoutes);}
  // Separate Connector and configuration reads; locally managed configurations may not be accessible.
  if(out.tunnelList.ok){const ts=arr(out.tunnelList.value);await Promise.all([
- task('tunnels',()=>map(ts,async t=>{const cs=arr(await get(`/cfd_tunnel/${safeId(t.id)}/connections`));return {...t,connectors:cs.filter(c=>Array.isArray(c.conns)&&c.conns.some(x=>x.is_pending_reconnect===false)).map(c=>safeId(c.id))};})),
+ task('tunnels',()=>map(ts,async t=>{const cs=arr(await get(`/cfd_tunnel/${safeId(t.id)}/connections`));const active=cs.filter(c=>Array.isArray(c.conns)&&c.conns.some(x=>x.is_pending_reconnect===false));return {...t,connectors:active.map(c=>safeId(c.id)),connectorVersions:active.map(c=>({id:safeId(c.id),version:c.version??c.conns.find(x=>x.is_pending_reconnect===false)?.client_version}))};})),
  task('tunnelConfigs',()=>map(ts,async t=>{if(t.config_src==='local'||(t.config_src!=='cloudflare'&&t.remote_config!==true))return {...t,configError:'로컬 관리 Tunnel 또는 관리 방식 미확인: 서버 설정 확인 필요'};try{const c=await get(`/cfd_tunnel/${safeId(t.id)}/configurations`);if(!c?.config||typeof c.config!=='object')throw Error('config 응답 없음');if(!Array.isArray(c.config.ingress))throw Error('필드 확인 필요: ingress');return {...t,config:c.config};}catch(e){return {...t,configError:String(e.message).slice(0,180)};}})),
  ]);}else{for(const k of ['tunnels','tunnelConfigs']){out[k]={ok:false,error:'Tunnel 목록 수집 실패: '+out.tunnelList.error};await onProgress(k,out[k]);}}
  // Automatically obtain the allocated quantity from a supported subscription response. No manual fallback.
