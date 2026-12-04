@@ -1,0 +1,15 @@
+# Cloudflare One Consulting v0.8 patch
+
+Apply on top of v0.7 scope + suppression + detail updates. Extract at project root; no new D1 tables/migrations, binding changes, npm package or CI changes. Existing scan_options and report_trash tables must already exist (v0.7).
+
+- Single-target and multiple-target suppression/restore share the selection UI. Single target is selected initially; multi-target begins with none. The details popup remains read-only. Names are accessible buttons that open details. Native dialog backdrop click cancels dialogs only if press and click both occur outside the dialog rectangle; clicking the inner content/padding does not close it.
+- ADM-001 uses the saved company email domain(s) and explicitly named Super Administrator role/allow permission group from Members API. Ordinary roles, unrelated group membership and pending invitations do not trigger or create validation errors. This is a direct API-visible role check, not a full effective IAM inheritance audit. No guessing from permissions. Missing company domain or missing email for a known super admin remains a genuine limitation.
+- DEV-006 public stable release lookup: Markdown negotiation, HTML/official changelog alternatives, allowed official HTTPS redirects; only explicit GA/stable versions and dates are compared.
+- TUN-002 public GitHub release API and official GitHub latest/tag HTML fallback; installed version-specific history lookup; no invented dates or hardcoded current version. Public requests never carry the tenant API token. Runtime access and actual release HTML need verification in production. If all sources fail or dates are missing, keep unknown/partial rather than falsely clearing the rule.
+- Public release HTTP status, redirects, network/timeout/parse categories are available in newly downloaded debug JSON; Gateway list detail and items endpoints are separate. The previous debug JSON had only `other` for the two release source failures, so the exact original upstream HTTP failure cannot be proven.
+- Gateway list counts use list detail then items fallback; null is not treated as empty. Skip tunnel config lookup where inactive/down status or known private route is sufficient for TUN-008; actual missing config for other tunnels remains partial.
+- UI footer and newly generated reports display v0.8. Rule catalog remains 55; keep ruleset ID and resource keys stable to preserve existing exclusions and comparable scans. Prior reports/scans remain unchanged.
+
+Run `npm.cmd test`, `npx.cmd cf deploy --dry-run`, then `git add .`, commit and push. After successful deployment, run a NEW scan for rule and API updates. UI updates apply without a scan. Existing scan data in logs is not retroactively rewritten.
+
+Verification in build environment: 79 Node tests pass; JavaScript syntax checks pass. Live external DNS unavailable in this environment. Browser mock integration attempted but local navigation was blocked by administrator; UI and actual Cloudflare runtime require deployment smoke test.

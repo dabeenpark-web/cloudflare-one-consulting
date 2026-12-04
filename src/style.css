@@ -11,3 +11,25 @@ main{margin:0 auto;align-self:start;min-width:0}header{min-height:96px;align-ite
 
 /* v0.7 group suppression selection */
 #serviceModal.selection-modal{max-width:680px}#modalTargets{margin:12px 0 18px}#modalTargets[hidden]{display:none}#targetSearch{width:100%;margin:8px 0}.target-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#465667;font-size:13px}.target-toolbar label{display:flex;gap:8px;align-items:center;font-weight:600}.target-list{max-height:36vh;overflow:auto;border:1px solid #dbe1e8;border-radius:6px}.target-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-bottom:1px solid #e5e9ed;cursor:pointer}.target-item:last-child{border-bottom:0}.target-item:hover{background:#f8fafc}.target-item span{min-width:0;overflow-wrap:anywhere}.target-item strong,.target-item small{display:block}.target-item small{color:#657385;white-space:pre-wrap;margin-top:4px;font-size:12px}.target-item input,.target-toolbar input{width:16px;height:16px;flex-shrink:0;accent-color:#e66e19}.target-item input{margin:3px 0 0}#reasonField[hidden]{display:none}#modalSubmit:disabled{opacity:.5;cursor:not-allowed}
+
+/* v0.8 consistent detail and selection dialogs */
+.finding-title-link{border:0;background:none;color:inherit;padding:0;font:inherit;text-align:left;line-height:1.5;overflow-wrap:anywhere;max-width:100%}.finding-title-link:hover{text-decoration:underline;text-underline-offset:3px;color:#bd5514}.finding-title-link:focus-visible{outline:2px solid #e66e19;outline-offset:3px;border-radius:3px}.target-list{min-height:0}.target-item:only-child{border-bottom:0}dialog{overscroll-behavior:contain}
+
+/* v0.8 UX feedback: pressed state, persistent save feedback and transient toasts */
+button,.report-row a,.debug-download{transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,transform .12s,filter .12s}
+button:not(:disabled):hover,.report-row a:hover,.debug-download:hover{filter:brightness(.96)}
+button:not(:disabled):active,.report-row a:active,.debug-download:active{transform:translateY(1px) scale(.97);filter:brightness(.87);box-shadow:inset 0 1px 3px #18233220}
+button:focus-visible,.report-row a:focus-visible,.debug-download:focus-visible{outline:2px solid #e66e19;outline-offset:3px}
+button[aria-busy="true"]{cursor:wait}
+.report-row a[aria-busy="true"],.debug-download[aria-busy="true"]{opacity:.65;cursor:wait}
+.settings-save-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.settings-save-status{font-size:12px;color:#667689}.primary.saved-button{background:#e5f8d9;color:#28651a;border-color:#a4d783}.saved-button+.settings-save-status{color:#28651a}
+.toast-region{position:fixed;top:20px;right:20px;z-index:1000;max-width:min(460px,calc(100vw - 40px));pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:flex-start;gap:12px;padding:14px 15px;border:1px solid;border-radius:9px;box-shadow:0 8px 28px #10182820;animation:toast-in .18s ease-out;line-height:1.5}
+.toast-success{background:#e8f9dc;border-color:#b2db98;color:#285d20}.toast-error{background:#ffe7e7;border-color:#f0a4a4;color:#a12424}
+.toast-mark{font-weight:800;font-size:16px;line-height:23px}.toast-text{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto;font-weight:600}.toast-close{border:0;background:transparent;color:inherit;font-size:20px;line-height:1;padding:2px 5px;margin-left:auto;flex-shrink:0}.toast-leaving{animation:toast-out .18s ease-in forwards}
+@keyframes toast-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}@keyframes toast-out{to{opacity:0;transform:translateY(-8px)}}
+#scan{min-width:136px;white-space:nowrap;font-variant-numeric:tabular-nums;position:relative}
+#scan.scan-running{opacity:1;color:#963b08;border-color:#f0b98f;background:linear-gradient(90deg,#ffdabd var(--scan-percent,0%),#fff4ea var(--scan-percent,0%));cursor:wait}
+#scan.scan-indeterminate{background:linear-gradient(105deg,#fff4ea 35%,#ffdabd 50%,#fff4ea 65%);background-size:240% 100%;animation:scan-pending 1.8s linear infinite}
+@keyframes scan-pending{from{background-position:100% 0}to{background-position:-100% 0}}
+@media(prefers-reduced-motion:reduce){button,.report-row a,.debug-download{transition:none}.toast,.toast-leaving,#scan.scan-indeterminate{animation:none}}
