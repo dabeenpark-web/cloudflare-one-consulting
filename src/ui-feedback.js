@@ -14,3 +14,10 @@ export function reportOutcome(results,requested){
   const failure=results.filter(x=>x.ok!==true).length;
   return {success,failure,unconfirmed:Math.max(0,requested-results.length),kind:failure||results.length!==requested?'error':'success'};
 }
+
+// Keep the dashboard shell mounted; never expose stale findings during a scan.
+export function findingsViewState(state,run,requesting=false){
+  const running=!!(requesting||run?.status==='running'||state?.run?.status==='running');
+  const scan=running?null:state?.scan??null;
+  return {running,scan,hasResults:!!scan,coverage:scan?.coverage??0,total:state?.rules?.length??0};
+}
