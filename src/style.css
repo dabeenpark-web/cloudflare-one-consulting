@@ -38,3 +38,5 @@ button[aria-busy="true"]{cursor:wait}
 
 /* Empty table cells span all columns; override the last-column action alignment. */
 table tbody td.empty:last-child{text-align:center;white-space:normal;}
+
+#logSubmenu[hidden]{display:none}#logSubmenu .log-sub{padding-left:28px;font-size:13px}#logMenu{display:flex;justify-content:space-between;align-items:center}.audit-pagination{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:16px}.audit-table td:last-child,.audit-table th:last-child{text-align:left}.audit-table td{overflow-wrap:anywhere}.audit-table td.empty{text-align:center!important}.audit-filters{flex-wrap:wrap}.audit-filters label{display:flex;align-items:center;gap:6px;font-size:12px}
