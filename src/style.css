@@ -33,3 +33,5 @@ button[aria-busy="true"]{cursor:wait}
 #scan.scan-indeterminate{background:linear-gradient(105deg,#fff4ea 35%,#ffdabd 50%,#fff4ea 65%);background-size:240% 100%;animation:scan-pending 1.8s linear infinite}
 @keyframes scan-pending{from{background-position:100% 0}to{background-position:-100% 0}}
 @media(prefers-reduced-motion:reduce){button,.report-row a,.debug-download{transition:none}.toast,.toast-leaving,#scan.scan-indeterminate{animation:none}}
+
+#reportNameDialog{width:min(520px,calc(100vw - 32px));}#reportNameDialog .field input{width:100%;}#reportNameDialog .modal-actions{flex-wrap:wrap;} .report-search{margin:12px 0;align-items:center;flex-wrap:wrap;} .report-search label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted,#64748b);} .report-search input[type=search]{min-width:200px;flex:1;} .report-search input[type=date]{width:auto;}

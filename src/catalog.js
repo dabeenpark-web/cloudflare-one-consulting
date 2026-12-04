@@ -90,8 +90,8 @@ export const catalog = [
   {
     "id": "DEV-006",
     "area": "장치",
-    "name": "OS별 최신 Stable 대비 출시 후 90일 이상 경과한 Client 버전",
-    "reason": "OS별 공식 출시일 및 최신 Stable 비교",
+    "name": "OS별 최신 Stable 대비 구버전 Client",
+    "reason": "OS별 최신 Stable 대비 버전 격차 1~4 Low, 5~9 Medium, 10 이상 High",
     "impact": "오래된 Client의 결함 및 보안 패치 미적용 가능",
     "type": "LCM",
     "severity": "Medium",
@@ -530,8 +530,8 @@ export const catalog = [
   {
     "id": "TUN-002",
     "area": "터널",
-    "name": "최신 Stable 대비 출시 후 90일 이상 경과한 cloudflared 버전",
-    "reason": "활성 Connector 설치 버전의 공식 출시일 확인",
+    "name": "최신 Stable 대비 구버전 cloudflared",
+    "reason": "활성 Connector 최신 Stable 대비 버전 격차 1~4 Low, 5~9 Medium, 10 이상 High",
     "impact": "오래된 Connector의 결함 및 보안 패치 미적용 가능",
     "type": "LCM",
     "severity": "Medium",

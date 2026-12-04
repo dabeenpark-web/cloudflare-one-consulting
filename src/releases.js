@@ -66,10 +66,21 @@ export async function loadTunnelReleases(fetcher=fetch,record,installed=[]){
  if(!latest){try{const r=await get(GITHUB_HTML+'/latest','text');const match=new URL(r.url).pathname.match(/^\/cloudflare\/cloudflared\/releases\/tag\/(v?\d+(?:\.\d+){1,3})$/);if(match)latest=parseTunnelReleasePage(r.value,match[1]);}catch(e){throw Error('cloudflared 최신 Stable 수집 실패: '+reasonOf(l)+' / '+e.message);}}
  if(!latest)throw Error('cloudflared 최신 Stable 수집 실패: '+reasonOf(l));
  const byVersion=new Map([latest,...releases].map(x=>[x.version,x]));
- // Only query actual installed public versions missing from history, bounded by scan limits.
- const missing=[...new Set(installed.filter(v=>versionParts(v)).map(v=>v.replace(/^v/,'')))].filter(v=>!byVersion.has(v)&&compareVersions(v,latest.version)<0).slice(0,30);
- const missingErrors=[];
- for(let i=0;i<missing.length;i+=4)await Promise.all(missing.slice(i,i+4).map(async v=>{try{const r=await get(TUNNEL_RELEASES+'/tags/'+encodeURIComponent(v));if(validRelease(r.value)&&compareVersions(r.value.tag_name,v)===0){byVersion.set(v,releaseRow(r.value));return;}}catch(e){missingErrors.push(e.message);}try{const r=await get(GITHUB_HTML+'/tag/'+encodeURIComponent(v),'text');const parsed=parseTunnelReleasePage(r.value,v);if(parsed){byVersion.set(v,parsed);return;}}catch(e){missingErrors.push(e.message);}}));
- return {latest:latest.version,releases:[...byVersion.values()],historyWarning:missing.some(v=>!byVersion.has(v))?([...new Set(missingErrors)].join(' / ')||'공식 출시일 파싱 실패'):undefined};
+ return {latest:latest.version,releases:[...byVersion.values()]};
 }
-export function outdated(version,latest,history,now){if(!versionParts(version)||!versionParts(latest))throw Error('설치 버전 또는 최신 Stable 버전 확인 필요');const cmp=compareVersions(version,latest);if(cmp>0)throw Error('설치 버전이 확인된 최신 Stable보다 높음 — 베타 또는 최신 이력 확인 필요');if(cmp===0)return null;const matches=history.filter(x=>compareVersions(x.version,version)===0&&dateOK(x.date,now));if(!matches.length)throw Error('설치 버전의 공식 Stable 출시일 확인 불가');const date=matches.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date))[0].date;const days=Math.floor((now-Date.parse(date))/86400000);return days>=90?{date,days,latest}:null;}
+// Consulting gap, not a vendor support or vulnerability rating.
+// Decimal patch slots as requested for compact versions; real multi-digit build
+// numbers are NOT release counts, so count known higher stable releases instead.
+export function outdated(version,latest,history=[],now=Date.now()){
+ const a=versionParts(version),b=versionParts(latest);if(!a||!b)throw Error('설치 버전 또는 최신 Stable 버전 확인 필요');
+ if(compareVersions(version,latest)>=0)return null;
+ let steps,basis;
+ if(a.length<=4&&b.length<=4&&(a[2]||0)<=9&&(b[2]||0)<=9&&!(a[3]||b[3])){
+  const serial=x=>x[0]*(x[0]>=2000?120:1000)+(x[1]||0)*10+(x[2]||0);
+  steps=Math.max(1,serial(b)-serial(a));basis='버전 번호 격차';
+ }else{
+  const higher=[];for(const v of [latest,...history.map(r=>r.version)])if(versionParts(v)&&compareVersions(v,version)>0&&compareVersions(v,latest)<=0&&!higher.some(x=>compareVersions(x,v)===0))higher.push(v);
+  steps=Math.max(1,higher.length);basis='확인된 상위 Stable 릴리스 수 (최소 격차)';
+ }
+ return {latest,steps,basis,severity:steps>=10?'High':steps>=5?'Medium':'Low'};
+}
