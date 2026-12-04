@@ -40,3 +40,6 @@ button[aria-busy="true"]{cursor:wait}
 table tbody td.empty:last-child{text-align:center;white-space:normal;}
 
 #logSubmenu[hidden]{display:none}#logSubmenu .log-sub{padding-left:28px;font-size:13px}#logMenu{display:flex;justify-content:space-between;align-items:center}.audit-pagination{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:16px}.audit-table td:last-child,.audit-table th:last-child{text-align:left}.audit-table td{overflow-wrap:anywhere}.audit-table td.empty{text-align:center!important}.audit-filters{flex-wrap:wrap}.audit-filters label{display:flex;align-items:center;gap:6px;font-size:12px}
+
+.report-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}.report-panel-head .report-tabs{margin-bottom:0}.recent-scan{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#475569;font-size:15px;margin:0 0 18px;font-weight:600}.recent-scan strong{font-size:17px;color:#182332;font-variant-numeric:tabular-nums}.scan-mode{background:#edf1f5;color:#475569;padding:3px 8px;border-radius:5px;font-size:12px;font-weight:600}
+.users-table select{min-width:110px}.users-table td{overflow-wrap:anywhere}.users-table td.empty{text-align:center!important}#defaultRoleForm{margin-top:16px}#defaultRoleForm select{max-width:300px}#sessionRole{font-weight:600;color:#475569}
